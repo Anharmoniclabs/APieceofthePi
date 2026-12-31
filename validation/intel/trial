@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+source "$(dirname "$0")/environment"
+dir=$(mktemp -d 'session-XXXXXXXX')
+echo "$dir"
+cp train train.glsl train.cpp inputs.bin initial.bin "$dir/"
+cd "$dir"
+for mode in baseline cut restore; do
+ timeout 60s nice -n 12 ./train "$mode" 2>&1 | tee "$mode.log"
+done

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Please cite the Zenodo preprint A Piece of the Pi, version 1.0."
+title: "A Piece of the Pi"
+version: "1.0"
+date-released: "2026-12-31"
+doi: "10.5281/zenodo.25840255"
+url: "https://zenodo.org/records/25840255"
+repository-code: "https://github.com/Anharmoniclabs/APieceofthePi"
+authors:
+  - family-names: "Minier"
+    given-names: "Luis M."
+    affiliation: "Anharmonic Labs / Independent Researcher"
+    orcid: "https://orcid.org/0009-0006-7321-4167"
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "A Piece of the Pi"
+  authors:
+    - family-names: "Minier"
+      given-names: "Luis"
+      affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0006-7321-4167"
+  publisher:
+    name: "Zenodo"
+  year: 2026
+  month: 12
+  version: "1.0"
+  doi: "10.5281/zenodo.25840255"
+  url: "https://doi.org/10.5281/zenodo.25840255"

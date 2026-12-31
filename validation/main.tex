@@ -1,0 +1,163 @@
+\documentclass{anharmonic}
+\input{references.tex}
+\ALseries{}{}{31 DECEMBER 2026}
+\begin{document}
+\hypersetup{pdftitle={A Piece of the Pi},pdfauthor={L.M. Minier},pdfsubject={Repurposing imaging circuitry for neural computation}}
+\ALtitle{A Piece of the Pi}{Repurposing imaging circuitry for neural computation on Raspberry Pi 5 and Intel Tiger Lake}{L.M. Minier}
+\ALaffiliation{Anharmonic Labs}{Independent Researcher}{Preprint}
+\ALabstract{I wanted to know whether a circuit built to correct color could carry part of what a neural network learned. On a Raspberry Pi 5, resetting nine learned coefficients dropped next-character accuracy from 50.69\% to 22.03\%. Refitting those nine alone brought it back to 50.39\%. On Intel, changing a video lookup altered 82 of 96 training histories that relied on propagated errors. All 48 local controls stayed the same. On that laptop, a trainer that reconstructed states reduced system memory traffic per update by 19.39\% while increasing package energy by 12.10\% relative to the original build.}
+\ALsection{Origin of the experiment}{Making do with what you got}
+
+With all the advancements in artificial intelligence, I kept asking myself where I was going to get the computing architecture to run what I wanted to build. I went back to the essence of creativity and to Daymond John's \emph{The Power of Broke}~\citen{1}. Making do with what you got in pursuit of a dream. I wrote my own interpretation as an equation.
+\par\vspace{7bp}
+{\color{ALrule}\hrule height .5bp}
+\begin{center}
+{\fontsize{13bp}{16bp}\selectfont\itshape
+Lack of resources\enspace $\times$\enspace adversity to failure\enspace $\times$\enspace dream\enspace $=$\enspace \textcolor{ALblue}{\bfseries ingenuity}}
+\end{center}
+{\color{ALrule}\hrule height .5bp}\vspace{5bp}
+\begin{ALcolumns}
+By \emph{adversity to failure}, I mean that point where what you tried didn't work, but you still want to see that dream through. That's where I think an abstract idea gets room to become an experiment.
+
+So I looked at what I had. A Raspberry Pi 5 with 8 GB of memory.
+
+I asked GPT Astra to inspect the board and map the math going on under the hood. What caught my attention was a $3\times3$ matrix in the Pi's image signal processor, the PiSP. I knew a little about photography, so I started asking about hue, contrast and what the chip actually did to the numbers when you changed an image.
+
+\columnbreak
+\ALhead{What else could I put in those three channels?}
+Out of all the operations we mapped, I kept coming back to color correction. That circuit takes three values at a pixel and mixes them using nine coefficients~\citen{2}. If I give it three numbers that represent something else, what would keep me from using the same circuitry to do that math?
+
+I asked for scripts to probe the chip. Where did it round the result? When would it clip a value? Then I got to the question that shaped the experiment. Say I got the right answer back from the chip. How would I know the model actually used it?
+\end{ALcolumns}
+\renewcommand{\ALwidth}{.94}\ALfigure{paths}{On the Pi, ARM packs features into pixels. Separately, the Intel GPU uses the video enhancement engine (VEBox) in training.}
+\ALhead{Where my question fits}
+When I went back through the science, I found work on adapting image processors for vision~\citen{3}, tuning camera pipelines on real hardware~\citen{4} and learning color matrices for RAW reconstruction~\citen{5}. Wright and colleagues also trained networks through physical systems~\citen{6}. I wanted to use the three color channels for three positions in a sequence of characters.
+\par\medskip
+\ALdisclosure{GPT Astra assisted with the board inspection. OpenAI Codex assisted with code, tests, analysis and writing under my direction. Section 5 describes my role and responsibility.}
+\sourcesOne
+\ALbreak
+
+\ALsection{Raspberry Pi 5 / experiment 1}{Could three colors represent three moments in time?}
+\renewcommand{\ALwidth}{.92}\ALfigure{matrix}{(a) The nine codes loaded for each condition. (b) Prediction loss on the same 24,576 target characters. Lower is better. (c) A separate timing test pairs 200 full training steps after warmup. Positive differences mean the PiSP route took longer.}
+\begin{ALcolumns}
+\ALhead{Putting a sequence into a pixel}
+In place of red, green and blue, I used one feature of the current character and that same feature from the two preceding characters. The model had to predict the next character.
+
+ARM packed 64 features for each of 32 positions in eight sequences. That gave me 16,384 triples, enough to fill one $128\times128$ RGB48 frame. Missing history at the left edge was zero. Every input feature went through the color correction matrix.
+
+\ALhead{Checking the arithmetic}
+For a bounded triple $x$ and learned matrix $W$, the host formed $u=\mathrm{round}(128x)+128\mathbf1$ and $Q=\mathrm{round}(32W)$. It sent $32u$ and $32Q$ to PiSP. The factors of 32 cancel the hardware divisor of 1,024. ARM removed the input offset from the returned product $z$.
+\[
+ z=Qu,\qquad h=(z-128Q\mathbf 1)/4096 .
+\]
+The bounds $0\le u_j\le256$ and $0\le Q_{ij}\le63$ keep the largest possible channel sum at 48,384. Explicit row products matched all 245,317,632 values returned over 4,991 calls, including checks and evaluation. ARM ran the other layers and used a straight-through gradient estimate with quantized operands~\citen{7}.
+
+\ALhead{The model and the split}
+A causal transformer~\citen{8} with three blocks, six heads and width 192 predicted one of 95 characters. Article IDs and normalized text digests separated 2,050 training, 285 development and 265 test articles from Simple English Wikipedia~\citen{9}.
+\columnbreak
+\ALhead{Did those nine numbers learn anything?}
+What if I gave the model back its first nine numbers and left everything else where training put it?
+
+Training used 4,000 AdamW~\citen{10} updates with base rates of 0.008 for the matrix and 0.001 elsewhere, warmup, linear decay and gradient clipping at 1.
+
+I reset the matrix in a copy of the checkpoint. Adam~\citen{11} refitted just the nine coefficients on fresh batches for 160 updates at a rate of 0.016. Each condition used the same 96 test batches.
+\ALtable{Loss in nats per character. The context control shifted input sequences across the batch while keeping the targets fixed.}{lrr}{
+Condition & Loss & Correct \\\midrule
+Trained & 1.71053 & 50.69\%\\
+Matrix reset & 3.23274 & 22.03\%\\
+Matrix refitted & 1.71918 & 50.39\%\\
+Shifted context & 5.66176 & 7.73\%\\
+}
+Refitting recovered 99.43\% of the loss increase. Look at the top right corner of each matrix in Fig.\ 2a. That code went from 17 to 49 during training. After the reset and refit, it reached 39. Different codes came close to the trained score. The test used one model and potentially overlapping windows.
+
+\ALhead{What I had to separate}
+Did it work? Yes. Was it faster? The PiSP layer took longer in all 200 pairs. Full steps averaged 139.950 ms with PiSP and 139.936 ms with ARM alone. Software could calculate the same product.
+\end{ALcolumns}
+\sourcesTwo
+\ALbreak
+
+\ALsection{PiSP and Intel VEBox / experiment 2}{I wanted to see what the laptop could do}
+\renewcommand{\ALwidth}{.96}\ALfigure{pi-route}{The Pi route for signed triples. ARM changes the signs and ordering around one fixed physical matrix. Among 36,864 ordered query and key pairs, exhaustive comparison gives 768 distinct dot-product tables. Each table covers 64 input pairs.}
+\begin{ALcolumns}
+\ALhead{What could I do with a $3\times3$ grid?}
+Like binary networks~\citen{12}, I used signs $-1,+1$ for the inputs and weights. Each row of $f_W(x)=\mathrm{sign}(Wx)$ takes a majority vote. My sweep of all 512 matrices and eight inputs reproduced the 192 reversible gates counted by Yang et al.~\citen{13}, Theorem 9(ii). For each one, $f_{W^\top}$ recovered the input.
+
+On the Pi, let $S=J-2I$ with $J$ all ones. Form a diagonal matrix $D$ from the three column products of $W$. Match the rows of $WD$ to signed rows of $S$ to obtain a signed permutation $P$. Then $W=PSD$. ARM sends $8192\,\mathbf{1}+2048Dx$. PiSP applies $1024S$ with divisor 1,024. ARM subtracts 8,192 and applies $P$, giving $2048Wx$. The hardware sweep checked 3,072 forward and inverse applications. All 4,608 original coordinates came back exactly.
+\columnbreak
+\ALhead{Probe the hardware before moving the model}
+Earlier work used 3D tables for photo enhancement~\citen{14} and truth tables for neural logic~\citen{15}. Before moving the model to my HP laptop, I asked what its own circuitry could do.
+
+On Tiger Lake the GPU shared Y410 surfaces with VEBox through DMA-BUF. VEBox ran a $17^3$ lookup~\citen{16}\citen{17}. All 4,096 binary test bytes matched. Engine counters~\citen{18} showed activity. Did the answer matter?
+
+The GPU computed gradients and updated weights. Six forward stages ran on 27 channels. I tested what happened when we disabled negative masks on the five-stage reverse path. Inputs, starts and the 96 updates stayed fixed.
+
+Of 96 propagated histories, the 82 with nonzero baseline error changed. All 48 local controls held. Restoration reproduced the original bytes. All eight grids selected for the earlier model used local targets. The effect on propagated errors cannot explain those selections.
+\end{ALcolumns}
+\renewcommand{\ALwidth}{.89}\ALfigure{intervention}{Red marks an update where the cut changed a state, gradient or error. At right, the counts are entries across all histories. An independent integer calculation reproduced the baseline, cut and restoration, including separate sweeps over 512 matrices and 27 ternary triples. The histories share inputs.}
+\sourcesThree
+\ALbreak
+\ALsection{Memory and energy / experiment 3}{If I can get it back, why am I storing it?}
+\renewcommand{\ALwidth}{.89}\ALfigure{traffic}{Intel Core i3-1115G4 with UHD graphics and VEBox. Each line connects two runs with the same starting seed. A stored the history, E reconstructed it and F kept an optimized history. F ran in a later block.}
+\ALtable{Means across six starts per build. Tape is the buffer required for training history. Time, system traffic and package energy are per update. The evaluation had 192 graph questions per start.}{lrrrrr}{
+Build & Tape (MiB) & DRAM (MiB) & Compute (ms) & Package (J) & Accuracy\\\midrule
+A \quad Original history & 16.537 & 106.65 & 32.490 & 0.413 & 98.96\%\\
+F \quad Optimized history & 12.811 & 102.25 & 30.562 & 0.396 & 98.96\%\\
+E \quad Reconstruct & 1.370 & 85.97 & 37.925 & 0.463 & 98.26\%\\
+}
+\begin{ALcolumns}
+Sharing a surface got me asking how much data still moved. I checked the logs first, then started the counters on my laptop to get the missing measurements.
+\ALhead{Reconstruction}
+Reversible networks~\citen{19}, transformers~\citen{20} and graph models~\citen{21} precede this test. My two streams use attention $f$, feed-forward update $g$ and rounding $Q$ to a $2^{-16}$ grid.
+\[
+ a'=a+Q(f(b)),\quad b'=b+Q(g(a')) .
+\]
+With weights fixed, subtract in reverse order to get $b$, then $a$. Seeds 112--117 fixed starts and batch order for 200 AdamW steps, 12 graphs per batch, 12 rounds and 27 channels.
+
+F and E packed signs and skipped empty sites. E reduced traffic by 19.39\% against A and 15.92\% against F. Package energy rose 12.10\% against A.
+\columnbreak
+\ALhead{Did the smaller buffer tell the whole story?}
+I measured both memory controllers and package energy~\citen{22} over steps 9--200 using complete 250 ms samples after trimming 250 ms per end. The counters include other processes.
+
+E saved 91.71\% of A's tape. All 49,766,400 checked integer coordinates matched. Exact reversal~\citen{23} still left eight changed answers on seed 117. Reversing just the order of A's floating-point gradient sum reproduced those decisions.
+
+\ALhead{Which build kept the same weights?}
+In a separate six-seed comparison, saving operands only at reachable sites cut F's tape from 12.81 to 3.29 MiB, down 74.36\%. All 42 weight checkpoints matched F. Selective inversion used the same 3.29 MiB and matched the final answers, but none of the 42 weight files. The smaller layout accounted for that saving.
+\end{ALcolumns}
+\renewcommand{\ALwidth}{.86}\ALfigure{packed}{On Pi 5, ARM packed PiSP results into 32-bit words for binary dot products~\citen{24}. Six words cut query and key storage from 648 to 24 bytes per position (96.30\%). Saved nonparameter tensors used 1.74\% less space. Median time fell 1.38\% in 12 pairs on one batch. The 192-step replay matched final model and optimizer values. Peak RAM and Pi energy remain unmeasured.}
+\sourcesFour
+\ALbreak
+
+\ALsection{Packing and Raspberry Pi 5 / experiment 4}{Did my model use what it learned?}
+\renewcommand{\ALwidth}{.88}\ALfigure{swaps}{Each square marks an answer changed by restoring the earlier maps at fixed weights. Blue and red mark changed grades. Gray marks two different failures. Panel b counts all 77 composition prompts.}
+\begin{ALcolumns}
+\ALhead{Where the 32 bits came in}
+I fit 27 signs in a 32-bit word on the Intel CPU. For nine small sign networks, median time over 95 complete pairs of 96 updates fell from 736.011 to 183.591 microseconds with packing and other changes. On Intel graphics, two words held 54 signs per node and layer. That history fell from 1,990,656 to 73,728 bytes.
+\ALhead{Changing the maps and nothing else}
+On the Pi, I fit three nine-sign heads per word. Bit 31 marked padding. My 81-channel RELAY model chose among 192 maps at 27 query and 27 key slots. ARM routed signs and decoded answers. PiSP used a fixed matrix.
+
+I restored only the changed map choices. I held the prompts, other weights, greedy decoder and scorer fixed. One try, no tools or feedback. Seven Python tasks came from the MBPP training split~\citen{25}. Some prompts were familiar.
+\ALtable{Passes before and after restoring parent maps. Python answers had to pass every case in a restricted evaluator.}{lrrr}{
+Task & Slots changed & Selected & Parent\\\midrule
+Reasoning & 8 & 114/200 & 113/200\\
+Python & 9 & 21/59 & 21/59\\
+Composition & 7 & 22/77 & 20/77\\
+}
+I asked for the elements at even indices. With the learned choices I got \texttt{x[::2]}. With the earlier ones I got \texttt{x[:2]}, the first two elements.
+
+Two of 18 changed composition answers gained a pass. The other 16 still failed. Both runs recovered every checked integer state. That tells me the choices mattered as a group.
+\columnbreak
+\ALhead{What I mean by human in the loop}
+Getting the right numbers back was one thing. I wanted to see what happened to an answer if I changed them. Did learning those choices always help? In an earlier Pi test on 72 responses, uniform attention beat the learned scores by 0.01134 nats per token. The learned run beat fixed maps by only 0.00259. Its paired 95\% interval for the loss difference included zero. I still need a fresh test with unseen prompts.
+
+When energy went up, I asked how we could use the good results and the bad ones to figure out what we could fix. Was it the circuit, or how we were running it? I asked for a run with its own monitoring. We kept the selective trainer~\citen{26} fixed. Cutting the pause from 8 to 2 ms lowered package energy per update by 7.27\% across six Intel pairs. Scores held. A circuit limit remains open.
+
+I directed the probes, chose the tests and hardware and asked that we keep the failures and original models. Codex wrote and ran code under my direction, suggested controls and reconstruction, analyzed logs and helped draft the paper and figures. As sole author and steward, I take responsibility for interpretation, corrections and release.
+\ALhead{What you can check}
+Run \texttt{python3 -B validate.py} in the companion package to replay arithmetic and check counts. Later checkpoints and prompts remain private. Independent replication and peer review are open.
+\end{ALcolumns}
+\ALhead{What I took from the experiment}
+I asked what the chip did to the colors in a photograph. I ended up looking at the difference between taking the first two items in a list and taking every other one. To me, that's the power of making do with what you got. I had three color channels to work with. I just had to question what I was putting in them.
+
+\par\smallskip\noindent{\ALsmall\color{ALgray}The blue references open the original sources. The companion guide explains which results each source supports.\par}
+\sourcesFive
+\end{document}

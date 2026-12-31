@@ -1,0 +1,98 @@
+{
+  "timing": {
+    "event": "timing",
+    "pairs": 12,
+    "median_ms": [
+      272.7813165,
+      269.019344
+    ],
+    "wins": 12
+  },
+  "storage": {
+    "Extended": 41028280,
+    "Packed": 40314856
+  },
+  "windows": [
+    {
+      "event": "window",
+      "update": 1,
+      "shape": [
+        1,
+        80,
+        56
+      ],
+      "outputs": 57344,
+      "loss": 3.0601882934570312,
+      "gradients": 759842
+    },
+    {
+      "event": "window",
+      "update": 2,
+      "shape": [
+        4,
+        109,
+        118
+      ],
+      "outputs": 483328,
+      "loss": 3.7286903858184814,
+      "gradients": 759842
+    },
+    {
+      "event": "window",
+      "update": 3,
+      "shape": [
+        1,
+        217,
+        128
+      ],
+      "outputs": 131072,
+      "loss": 4.383601188659668,
+      "gradients": 759842
+    },
+    {
+      "event": "window",
+      "update": 3,
+      "shape": [
+        1,
+        217,
+        98
+      ],
+      "outputs": 100352,
+      "loss": 4.031805992126465,
+      "gradients": 759842
+    },
+    {
+      "event": "window",
+      "update": 4,
+      "shape": [
+        1,
+        205,
+        128
+      ],
+      "outputs": 131072,
+      "loss": 3.2282683849334717,
+      "gradients": 759842
+    },
+    {
+      "event": "window",
+      "update": 4,
+      "shape": [
+        1,
+        205,
+        89
+      ],
+      "outputs": 91136,
+      "loss": 3.5500683784484863,
+      "gradients": 759842
+    }
+  ],
+  "trajectory": {
+    "steps": 192,
+    "optimizer_values": 1519772,
+    "model_values": 759842,
+    "tokens": 32847,
+    "frames": 1875,
+    "checked": 10451619,
+    "recovered": 6269886
+  }
+}

@@ -1,0 +1,7 @@
+condition,nll,perplexity,correct,tokens
+Frozen language model alone,5.469612,237.37,541,4148
+Inherited Auto81,4.410257,82.29,666,4148
+"Trained dense core, fixed maps",4.115229,61.27,696,4148
+Trained dense core and maps,4.112638,61.11,699,4148
+Joint model with original maps restored,4.112360,61.09,716,4148
+Joint model with uniform attention,4.101297,60.42,736,4148

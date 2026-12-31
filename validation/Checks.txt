@@ -1,0 +1,59 @@
+Pi calls and checked channels (4991, 245317632)
+Fig. 2 upper-right codes [17, 49, 39]
+Articles [2050, 285, 265]
+Accuracy (%) [50.69, 22.03, 50.39, 7.73]
+NLL [1.71053, 3.23274, 1.71918, 5.66176]
+Reset penalty recovered (%) 99.43
+Step ms [139.95, 139.936]
+Slower Pi layer 200
+Signed cube {2: 32, 4: 288, 8: 192}
+Distinct score tables and multiplicities (768, {48})
+Signed 9-bit product checks 262144
+Signed Intel table matches all 4096 bytes
+baseline differences vs original CPU states, gradients, error blocks 0 0 0
+changed propagated 0 /96, local 0 /48
+PASS full direct integer recomputation including matrix sweep
+cut differences vs original CPU states, gradients, error blocks 307858 312358 14438
+changed propagated 82 /96, local 0 /48
+PASS full direct integer recomputation including matrix sweep
+restore differences vs original CPU states, gradients, error blocks 0 0 0
+changed propagated 0 /96, local 0 /48
+PASS full direct integer recomputation including matrix sweep
+Changed entries [307858, 312358, 14438]
+Changed trajectories [82, 0]
+tape [16.537, 12.811, 1.37]
+E vs A, percent change of means -91.7135, paired range -91.7135 to -91.7135
+MiB [106.65, 102.25, 85.97]
+E vs A, percent change of means -19.3900, paired range -42.1801 to -5.6839
+pkg_J [0.413, 0.396, 0.463]
+E vs A, percent change of means 12.1027, paired range 3.4468 to 16.4805
+compute_ms [32.49, 30.562, 37.925]
+E vs A, percent change of means 16.7290, paired range 15.9174 to 17.1718
+wall_ms [41.738, 39.746, 47.205]
+E vs A, percent change of means 13.0985, paired range 12.4123 to 13.5645
+correct [98.96, 98.96, 98.26]
+E vs A, percent change of means -0.7018, paired range -4.1667 to 0.0000
+Reconstructed coordinates 49766400
+continue [200, 114, 113, 5, 2, 1]
+code [59, 21, 21, 11, 1, 1]
+compose [77, 22, 20, 18, 2, 0]
+Storage and time reductions (%) [96.3, 1.74, 1.38]
+Log probability and gradient counts [994304, 4559052]
+Pacing reduction, package energy (%) 7.27
+Lower energy pairs 6
+Service correct R [192.0, 180.0, 192.0, 192.0, 192.0, 192.0]
+Service correct P [192.0, 180.0, 192.0, 192.0, 192.0, 192.0]
+Packed replay steps 192
+Incomplete mode counters, excluded [('b', 28)]
+Warm Intel CPU medians, microseconds [736.011, 183.591]
+Intel Q/K history, byte counts [1990656, 73728]
+S tape saving (%) 74.36
+S identical weight checkpoints 42
+I tape saving (%) 74.36
+I identical weight checkpoints 0
+Selective recovered coordinates 49766400
+Pi pair medians (ms) [272.7813165, 269.019344]
+Pi timing wins 12
+Pi transfer, correct tokens [541, 666, 696, 699, 716, 736]
+Pi transfer, joint minus fixed and uniform NLL [-0.00259, 0.01134]
+PASS. Offline checks only. No hardware execution.

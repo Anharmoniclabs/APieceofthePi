@@ -1,0 +1,10 @@
+Intel iHD driver for Intel(R) Gen Graphics - 26.3.5 () size=256x256
+contrast range=0..10 step=0.01
+Mesa Intel(R) UHD Graphics (TGL GT2) GL 4.6 (Core Profile) Mesa 26.3.3-arch3.1
+GPU writes / VE reads VA surface 2 fd 11 pitch 1024 modifier 100000000000002 GL 8059
+VE writes / GPU reads VA surface 3 fd 12 pitch 1024 modifier 100000000000002 GL 8059
+training restore 144 trajectories 96 steps
+VE ns 154010272 GPU ns 147700488 VA render/copy/video ns 0/0/0 peak guard mC 63000
+submissions 1057 CPU reads 1 at end, bytes 6303744 wall ns 249286417 CPU ns 74863732 guard wall ns 9464588
+ternary scalar differences 0/41472
+END restore

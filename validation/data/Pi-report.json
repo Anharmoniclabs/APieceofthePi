@@ -1,0 +1,132 @@
+{
+  "backend": "pisp",
+  "arch": "aarch64",
+  "torch": "2.7.1+cpu",
+  "data_sha256": "0a2de8e57391d47c87e9126bda4de902d97e6281dd8beed696fdd7fcf822e156",
+  "parameters": 1365544,
+  "parity_cases": 18,
+  "gradient_max_error": 4.4000212917616466e-09,
+  "causal_prefix_exact": true,
+  "initial_codes": [
+    [
+      10,
+      14,
+      17
+    ],
+    [
+      12,
+      11,
+      11
+    ],
+    [
+      14,
+      16,
+      15
+    ]
+  ],
+  "initial_dev": {
+    "nll": 4.8501648505528765,
+    "accuracy": 0.007161458333333333,
+    "characters": 3072
+  },
+  "steps": 4000,
+  "training_seconds": 581.8233721940196,
+  "train_characters": 1024000,
+  "final_dev": {
+    "nll": 1.708124150832494,
+    "accuracy": 0.5048828125,
+    "characters": 3072
+  },
+  "trained_codes": [
+    [
+      8,
+      20,
+      49
+    ],
+    [
+      55,
+      1,
+      1
+    ],
+    [
+      23,
+      52,
+      2
+    ]
+  ],
+  "abs_gradient_sums": [
+    [
+      75.255859375,
+      78.46086120605469,
+      79.06954193115234
+    ],
+    [
+      99.48048400878906,
+      95.52328491210938,
+      82.2365493774414
+    ],
+    [
+      75.3130874633789,
+      84.59446716308594,
+      84.13774108886719
+    ]
+  ],
+  "training_and_dev_calls": 4216,
+  "checkpoint_sha256": "2dc14731b54dba512c2fcece5090e7da2555a325a79bb8bce7bf9959c0422a67",
+  "test": {
+    "nll": 1.7105329856276512,
+    "accuracy": 0.5068766276041666,
+    "characters": 24576
+  },
+  "bigram_test_nll": 2.538658765072371,
+  "shuffled_test": {
+    "nll": 5.66176317135493,
+    "accuracy": 0.07731119791666667,
+    "characters": 24576
+  },
+  "matrix_only": {
+    "reset": {
+      "nll": 3.2327382639050484,
+      "accuracy": 0.2203369140625,
+      "characters": 24576
+    },
+    "refitted": {
+      "nll": 1.7191827669739723,
+      "accuracy": 0.5039469401041666,
+      "characters": 24576
+    },
+    "refitted_codes": [
+      [
+        7,
+        16,
+        39
+      ],
+      [
+        45,
+        1,
+        1
+      ],
+      [
+        21,
+        43,
+        1
+      ]
+    ],
+    "steps": 160
+  },
+  "verified_calls": 4991,
+  "physical_calls": 4991,
+  "verified_outputs": 245317632,
+  "backend_seconds": 4.4402178718301,
+  "reload_exact": true,
+  "gates": {
+    "dev_improved": true,
+    "beats_bigram": true,
+    "context_matters": true,
+    "all_gradients_nonzero": true,
+    "weights_changed": true,
+    "trained_matrix_helps": true,
+    "matrix_only_learns": true
+  },
+  "passed": true
+}
